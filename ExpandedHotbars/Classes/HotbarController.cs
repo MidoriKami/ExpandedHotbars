@@ -30,6 +30,9 @@ public sealed class HotbarController : IAsyncDisposable {
         }
     }
 
+    public Task EnableAsync()
+        => overlayController.EnableAsync();
+
     public async ValueTask DisposeAsync() {
         await IFramework.Get().Run(() => {
             foreach (var config in hotbarNodes.Keys) {
