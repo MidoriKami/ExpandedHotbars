@@ -48,6 +48,7 @@ public sealed class ExpandedHotbars : IAsyncDalamudPlugin {
         System.WindowSystem = new WindowSystem("ExpandedHotbars");
         System.WindowSystem.AddWindow(System.ConfigWindow = new ConfigWindow());
         System.WindowSystem.AddWindow(System.KeybindWindow = new KeybindWindow());
+         await System.HotbarController.EnableAsync();
 
         ICommandManager.Get().AddHandler("/expandedhotbars", new CommandInfo(OnCommand) {
             AllowedInMacros = true,
