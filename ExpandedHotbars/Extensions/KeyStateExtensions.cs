@@ -25,7 +25,7 @@ public static class KeyStateExtensions {
                 if (!keyState.IsVirtualKeyValid(key)) continue;
                 if (key is VirtualKey.CONTROL or VirtualKey.MENU or VirtualKey.SHIFT) continue;
 
-                keyState[(int)key] = false;
+                keyState.SetRawValue((int)key, 0);
             }
         }
     }
