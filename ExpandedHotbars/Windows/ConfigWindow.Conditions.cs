@@ -52,7 +52,7 @@ public partial class ConfigWindow {
         ImGui.SetNextItemWidth(ImGui.AreaWidth);
         using (var dropdown = ImRaii.Combo("##ConditionSelect", selectedCondition?.Name ?? "Select a Condition", ImGuiComboFlags.HeightLarge)) {
             if (dropdown) {
-                foreach (var option in System.GetConditions().OrderBy(condition => condition.Name)) {
+                foreach (var option in System.GetConditions().OrderBy(condition => condition.Name, StringComparer.OrdinalIgnoreCase)) {
                     if (ImGui.Selectable(option.Name, selectedCondition == option)) {
                         selectedCondition = option;
                     }
@@ -117,6 +117,10 @@ public partial class ConfigWindow {
                         ImGui.SetTooltip("Hold Control + Shift to enable button.");
                     }
 
+                    if (configuringCondition == condition) {
+                        DrawConditionConfigPopup();
+                    }
+
                     ImGui.ScaledDummy(0.0f);
                 }
 
@@ -126,7 +130,6 @@ public partial class ConfigWindow {
                 }
             }
 
-            DrawConditionConfigPopup();
         }
     }
 

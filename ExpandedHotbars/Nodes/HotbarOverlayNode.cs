@@ -6,12 +6,12 @@ using ExpandedHotbars.Configuration;
 using ExpandedHotbars.Enums;
 using FFXIVClientStructs.FFXIV.Client.System.Input;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.BaseTypes;
-using KamiToolKit.Classes;
-using KamiToolKit.Enums;
-using KamiToolKit.Nodes;
-using KamiToolKit.UiOverlay;
-using KamiToolKit.Extensions;
+using KamiToolKit.Core.Enums;
+using KamiToolKit.Core.Primitives;
+using KamiToolKit.UI.Events;
+using KamiToolKit.UI.Nodes.Components;
+using KamiToolKit.UI.Overlays.UiOverlay;
+using KamiToolKit.Core.Extensions;
 
 namespace ExpandedHotbars.Nodes;
 

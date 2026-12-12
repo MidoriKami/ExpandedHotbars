@@ -1,5 +1,5 @@
 ﻿using System.Numerics;
-using KamiToolKit.Nodes;
+using KamiToolKit.UI.Nodes.Components;
 
 namespace ExpandedHotbars.Nodes;
 

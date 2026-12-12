@@ -41,7 +41,7 @@ public class SystemConfiguration {
             // It'll allow this same task to handle multiple saves.
             while (Interlocked.Exchange(ref pendingSave, false)) {
                 IPluginLog.Get().Debug("Saving Config system.config.json");
-                await Config.SaveConfig(this, $"system.config.json");
+                await Config.SaveConfig(this, "system.config.json");
             }
         }
         catch (Exception e) {
