@@ -5,6 +5,7 @@ using Dalamud.Plugin.Services;
 using ExpandedHotbars.Configuration;
 using ExpandedHotbars.Enums;
 using FFXIVClientStructs.FFXIV.Client.System.Input;
+using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using KamiToolKit.Core.Enums;
 using KamiToolKit.Core.Primitives;
@@ -12,6 +13,7 @@ using KamiToolKit.UI.Events;
 using KamiToolKit.UI.Nodes.Components;
 using KamiToolKit.UI.Overlays.UiOverlay;
 using KamiToolKit.Core.Extensions;
+using ActionInfo = ExpandedHotbars.Configuration.ActionInfo;
 
 namespace ExpandedHotbars.Nodes;
 
@@ -21,7 +23,11 @@ public sealed class HotbarOverlayNode : OverlayNode {
     public override OverlayLayer OverlayLayer => OverlayLayer.BehindUserInterface;
 
     protected override unsafe void OnUpdate() {
-        IsVisible = Config.ShouldShowHotbar() && Config.IsEnabled && !IClientState.Get().IsPvP;
+        IsVisible = Config.ShouldShowHotbar() &&
+                    Config.IsEnabled &&
+                    !IClientState.Get().IsPvP &&
+                    !RaptureAtkUnitManager.Instance()->UiFlags.HasFlag(UiFlags.ActionBars);
+
         if (!IsVisible) return;
 
         foreach (var feature in Config.ExtraFeatures) {
