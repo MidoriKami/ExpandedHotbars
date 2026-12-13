@@ -84,46 +84,60 @@ public sealed class HotbarOverlayNode : OverlayNode {
 
         foreach (var row in Enumerable.Range(0, (int) Config.Size.Y)) {
             foreach (var column in Enumerable.Range(0, (int) Config.Size.X)) {
-                var newHotbarNode = new HotbarNode {
-                    NodeId = (uint) (column + row * Config.Size.X) + 2,
-                    Position = new Vector2(8.0f, 8.0f) +
-                               new Vector2(44.0f * column, 44.0f * row) +
-                               new Vector2(Config.Spacing.X * column, Config.Spacing.Y * row),
-                    Size = new Vector2(44.0f, 44.0f),
-                    IsClickable = true,
-                };
-
-                hotbarNodes.Add(newHotbarNode);
-
-                newHotbarNode.OnPayloadAccepted += (_, payload) => OnPayloadAccepted(row, column, payload);
-                newHotbarNode.OnDiscard += _ => OnPayloadDiscard(row, column);
-
-                if (Config.Actions.TryGetValue((row, column), out var actionInfo)) {
-                    var payload = new DragDropPayload {
-                        Int1 = actionInfo.ContainerId,
-                        Int2 = (int)actionInfo.ActionId,
-                        ReferenceIndex = actionInfo.ReferenceId,
-                        Type = actionInfo.DragDropType,
-                    };
-
-                    newHotbarNode.SetSlot(payload);
-                }
-                else {
-                    newHotbarNode.ClearSlot();
-                }
-
-                if (Config.Keybinds.TryGetValue((row, column), out var keybindInfo)) {
-                    newHotbarNode.KeyBind = keybindInfo;
-                }
-
-                newHotbarNode.AttachNode(this);
-                newHotbarNode.Update();
+                CreateAndAttachHotbarNode(column, row);
             }
         }
 
         Size = Config.Size * (new Vector2(44.0f, 44.0f) + Config.Spacing) + new Vector2(16.0f, 16.0f);
         Origin = Size / 2.0f;
         padlockNode.Position = Size + new Vector2(8.0f, -42.0f);
+    }
+
+    private void CreateAndAttachHotbarNode(int column, int row) {
+        var newHotbarNode = new HotbarNode {
+            NodeId = (uint) (column + row * Config.Size.X) + 2,
+            Position = new Vector2(8.0f, 8.0f) +
+                       new Vector2(44.0f * column, 44.0f * row) +
+                       new Vector2(Config.Spacing.X * column, Config.Spacing.Y * row),
+            Size = new Vector2(44.0f, 44.0f),
+            IsClickable = true,
+        };
+
+        hotbarNodes.Add(newHotbarNode);
+
+        newHotbarNode.OnPayloadAccepted += (_, _) => OnPayloadAccepted(newHotbarNode, row, column);
+        newHotbarNode.OnDiscard += _ => OnPayloadDiscard(row, column);
+
+        if (Config.Actions.TryGetValue((row, column), out var actionInfo)) {
+            var payload = new DragDropPayload {
+                Int1 = actionInfo.ContainerId,
+                Int2 = (int)actionInfo.ActionId,
+                ReferenceIndex = actionInfo.ReferenceId,
+                Type = actionInfo.DragDropType,
+            };
+
+            if (actionInfo.DragDropType is DragDropType.Item) {
+                if (actionInfo.ActionId is not (0 or uint.MaxValue)) {
+                    newHotbarNode.SetItemSlot(actionInfo.ActionId);
+                }
+                else {
+                    newHotbarNode.ClearSlot();
+                }
+            }
+            else {
+                newHotbarNode.SetSlot(payload);
+            }
+        }
+        else {
+            newHotbarNode.ClearSlot();
+        }
+
+        if (Config.Keybinds.TryGetValue((row, column), out var keybindInfo)) {
+            newHotbarNode.KeyBind = keybindInfo;
+        }
+
+        newHotbarNode.AttachNode(this);
+        newHotbarNode.Update();
     }
 
     private void RecalcLayout() {
@@ -155,13 +169,20 @@ public sealed class HotbarOverlayNode : OverlayNode {
         padlockNode.Position = Size + new Vector2(8.0f, -42.0f);
     }
 
-    private void OnPayloadAccepted(int row, int column, DragDropPayload payload) {
-        Config.Actions[(row, column)] = new ActionInfo {
-            DragDropType = payload.Type,
-            ActionId = (uint) payload.Int2,
-            ContainerId = payload.Int1,
-            ReferenceId = payload.ReferenceIndex,
-        };
+    private void OnPayloadAccepted(HotbarNode node, int row, int column) {
+        if (node.IsEmpty) {
+            Config.Actions.Remove((row, column));
+        }
+        else {
+            var payload = node.Payload;
+
+            Config.Actions[(row, column)] = new ActionInfo {
+                DragDropType = payload.Type,
+                ActionId = (uint) payload.Int2,
+                ContainerId = payload.Int1,
+                ReferenceId = payload.ReferenceIndex,
+            };
+        }
 
         System.Config.Save();
     }

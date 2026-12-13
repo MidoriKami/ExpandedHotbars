@@ -7,7 +7,6 @@ using Dalamud.Plugin.Services;
 using ExpandedHotbars.Configuration;
 using ExpandedHotbars.Enums;
 using ExpandedHotbars.Extensions;
-using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.UI.Misc;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using Lumina.Excel.Sheets;
@@ -92,11 +91,11 @@ public partial class ConfigWindow {
                 return (macroData->IconId, macroData->Name.ToString());
 
             case DragDropType.Item:
-                var sorterEntry = ItemOrderModule.Instance()->InventorySorter->Items[info.ReferenceId].Value;
-                var item = InventoryManager.Instance()->GetInventorySlot((InventoryType) sorterEntry->Page, sorterEntry->Slot);
-                var iconId = item->IconId;
-                var itemName = item->Name;
-                return (iconId, itemName.ToString());
+                if (!IDataManager.Get().GetExcelSheet<Item>().TryGetRow(info.ActionId, out var itemData)) {
+                    return (60861, $"Unable to Parse Item ID '{info.ActionId}'");
+                }
+
+                return (itemData.Icon, itemData.Name.ToString());
 
             case DragDropType.GearSet:
                 var gearsetEntry = RaptureGearsetModule.Instance()->GetGearset((int)info.ActionId);
