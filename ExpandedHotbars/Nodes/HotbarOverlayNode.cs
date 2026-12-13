@@ -6,6 +6,7 @@ using ExpandedHotbars.Configuration;
 using ExpandedHotbars.Enums;
 using FFXIVClientStructs.FFXIV.Client.System.Input;
 using FFXIVClientStructs.FFXIV.Client.UI;
+using FFXIVClientStructs.FFXIV.Client.UI.Misc;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using KamiToolKit.Core.Enums;
 using KamiToolKit.Core.Primitives;
@@ -26,7 +27,8 @@ public sealed class HotbarOverlayNode : OverlayNode {
         IsVisible = Config.ShouldShowHotbar() &&
                     Config.IsEnabled &&
                     !IClientState.Get().IsPvP &&
-                    !RaptureAtkUnitManager.Instance()->UiFlags.HasFlag(UiFlags.ActionBars);
+                    !RaptureAtkUnitManager.Instance()->UiFlags.HasFlag(UiFlags.ActionBars) &&
+                    RaptureHotbarModule.Instance()->PetHotbarMode is not 0xE; // Auto Hide/Disable when in some kind of quest state.
 
         if (!IsVisible) return;
 
