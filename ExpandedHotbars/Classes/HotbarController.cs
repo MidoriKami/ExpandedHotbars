@@ -7,19 +7,14 @@ using Dalamud.Utility;
 using ExpandedHotbars.Configuration;
 using ExpandedHotbars.Nodes;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.UI.Overlays.UiOverlay;
 
 namespace ExpandedHotbars.Classes;
 
 public sealed class HotbarController : IAsyncDisposable {
-    private readonly OverlayController overlayController;
-
     private readonly Dictionary<HotbarConfig, HotbarOverlayNode> hotbarNodes = [];
 
     public HotbarController() {
         ThreadSafety.AssertMainThread();
-
-        overlayController = new OverlayController();
 
         foreach (var hotbarConfig in System.Config.Hotbars) {
             AddHotbar(hotbarConfig);
@@ -30,18 +25,14 @@ public sealed class HotbarController : IAsyncDisposable {
         }
     }
 
-    public Task EnableAsync()
-        => overlayController.EnableAsync();
-
     public async ValueTask DisposeAsync() {
         await IFramework.Get().Run(() => {
-            foreach (var config in hotbarNodes.Keys) {
+            foreach (var (config, node) in hotbarNodes) {
                 foreach (var feature in config.ExtraFeatures) {
                     feature.OnDisable();
+                    INativeOverlayProvider.Get().RemoveNode(node, 4);
                 }
             }
-
-            overlayController.Dispose();
         });
     }
 
@@ -62,14 +53,14 @@ public sealed class HotbarController : IAsyncDisposable {
             Config = hotbarConfig,
         };
 
-        overlayController.AddNode(newHotbarNode);
+        INativeOverlayProvider.Get().AddNode(newHotbarNode, 4);
         hotbarNodes[hotbarConfig] = newHotbarNode;
     }
 
     public void RemoveHotbar(HotbarConfig hotbarConfig) {
         ThreadSafety.AssertMainThread();
 
-        overlayController.RemoveNode(hotbarNodes[hotbarConfig]);
+        INativeOverlayProvider.Get().RemoveNode(hotbarNodes[hotbarConfig], 4);
         hotbarNodes.Remove(hotbarConfig);
     }
 }
